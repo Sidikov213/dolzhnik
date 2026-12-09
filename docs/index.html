@@ -655,12 +655,29 @@ function debtorCard(d) {
         twoStep('Удалить', 'Точно?', function () { d.debts = d.debts.filter(function (y) { return y !== x; }); touch(); })));
   });
 
+  var pw = h('input', { id: 'pw-' + d.id, type: 'text', maxlength: '40', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', value: d.pass });
+  var pwMsg = h('p', { class: 'err', role: 'status' });
+  var pwForm = h('form', { class: 'addbox', onsubmit: function (e) {
+      e.preventDefault();
+      var v = normPass(pw.value);
+      if (v.length < 4) { pwMsg.textContent = 'Пароль должен быть не короче 4 символов.'; return; }
+      if (v === d.pass) { pwMsg.textContent = 'Это и есть текущий пароль.'; return; }
+      d.pass = v; touch();
+    } },
+    h('h3', { text: 'Пароль для входа' }),
+    h('label', { for: pw.id }, 'Пароль', pw),
+    pwMsg,
+    h('div', { class: 'head-acts' },
+      h('button', { class: 'btn small', type: 'submit', text: 'Сохранить пароль' }),
+      h('button', { class: 'btn plain', type: 'button', text: 'Случайный', onclick: function () { pw.value = genPass(); } })),
+    h('p', { class: 'sub', text: 'После сохранения старый пароль перестанет работать.' }));
+
   return h('div', { class: 'card tight' }, head,
     rows.length ? h('div', {}, rows) : h('p', { class: 'empty', text: 'Долгов пока нет. Запиши первый ниже.' }),
     debtForm(d),
+    pwForm,
     h('div', { class: 'head-acts' },
       h('button', { class: 'btn plain', type: 'button', text: 'Посмотреть его чек', onclick: function () { renderReceipt({ name: d.name, owner: S.data.ownerName, debts: d.debts }, true); } }),
-      twoStep('Выдать новый пароль', 'Старый перестанет работать. Точно?', function () { d.pass = genPass(); touch(); }),
       twoStep('Удалить должника', 'Точно удалить ' + d.name + '?', function () { S.data.debtors = S.data.debtors.filter(function (y) { return y !== d; }); S.openId = null; touch(); })));
 }
 
