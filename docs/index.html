@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Список должников</title>
-<meta name="claude:search" content="Шуточный сайт со списком должников. Гость вводит имя и дату рождения и получает свой долговой чек: шаурма, кофе, поход в ресторан, деньги. У хозяина есть панель, где он добавляет должников и долги и отмечает возвращённое. Ярко-синий фон, жёлтые кнопки, бумажный кассовый чек с печатью.">
+<meta name="claude:search" content="Шуточный сайт со списком должников. Гость вводит имя и пароль, который выдал хозяин, и получает свой долговой чек: шаурма, кофе, поход в ресторан, деньги. У хозяина есть панель, где он добавляет должников и долги и отмечает возвращённое. Ярко-синий фон, жёлтые кнопки, бумажный кассовый чек с печатью.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -192,6 +192,10 @@ ol.how { margin: 0; padding-left: 20px; font-size: 15px; display: flex; flex-dir
   .wrap { padding-top: 26px; }
   .card { padding: 22px; box-shadow: 6px 6px 0 var(--ink); }
 }
+@media (max-width: 520px) {
+  .debt { grid-template-columns: 26px 1fr; }
+  .debt .acts { grid-column: 2; justify-content: flex-start; }
+}
 @media (max-width: 420px) {
   .date-row { grid-template-columns: 1fr 1fr; }
   .date-row > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
@@ -210,14 +214,13 @@ ol.how { margin: 0; padding-left: 20px; font-size: 15px; display: flex; flex-dir
   <button class="link" id="owner-link" type="button">Вход для хозяина</button>
 </footer>
 
-<script id="vault" type="application/json">{"v":1,"rev":1000,"salt":"OMrw8Pnk8M5PQG8mPFRI6w==","pub":{"owner":""},"owner":{"iv":"U0a6q6HmUVBsEwFn","ct":"MXoyGIAc+Uu21HHzXIFDknth1depBYucPyXwhPtXP+OdK8Z9tsbUGv//LWAa+jltaZEAXHWrSN2R2tfph66cvHQHzDR7c0bBcmwmNjsE5kml9/PmrsGkVHlq2CCofOCkI9x9dMpC8y+5anI4T3PUs+6r+RYjFbymcsjtVnB4SBy9AKVCRR3rmlA0A9irK/V0U8bysXwJi4fa9k76jIqDbVqTqOdFY2ArEm6xB+XTyBmfAaMQuluLGjginBiKlAolMkvKn2O9zrkMSwXuUJcZORD/uMvkuNFgVqWjT2eOSPJ6ehnr4A8nTGEDgcUrZRZT98x4cg868UGxmFpZN+ZBwDaMFzA+LXDReskKRHSXHiCQNXo9YLMNESU4PZDwtYQtDGUlSRwp1xl/iBRByiWvbJq1HI//X7pFIl17rMk30DFIKGDyg63v+SXavRR+gwfGr9Bhxp4ur0FEtbldxpseOz0gCorbTTM/fI9CF+6v1NA5i3SaRkuPNPZnfWj/5bYIfPyozDTgLIXYXS5KGN9xRW+rEK5Of0UlNFl+FpWWVB7L9xrzklWymBtkFhvVrg+Y0b/krRaigGokaIPGDVM3EZ80nnOgDZcOVzo70hn1eVngmR0cwhlSiSynlW0NrhE8un1NSrlW6HXHDqcQj5L4lMLkmNeA9zx7fafjtRUg4zcKldlpx6VYeqAoFNFD5AmJCLqFrKZrcat/kYr4OWJCtdtKo7fcS5IhABj8VvAlIL0mYL8a1/yeWdvwZivpwIQuW24i4xwA/i83NOk1oGW8qSr41V0UQTXLIYXtxaoLgrZgIxkYvxD+lcHNNOifBR9PZ3Aa5uAoeMWacb9+MD5gXRBkaOH6NQWDe0nTaYBB2vajHqrJ4vaU58tfb485tSE9krTZ9PXwyRGs7QfzJyjVw7CDYEFpmjK/u6bDCm1lRtGzMfdLojEFzYRr+jOtuafiepHoIzgmtrg54W0F+MLJxUhdMFNJagvp2iZ2bTeeH4b2nkrIPZ3VpYsogcnmt1STrq00eiG4aOpZdVTCW6kpBUYJi6JmkIqmiBH4Sq0aVrMhJkj1/J5lbK6shxs/uIqJtol6x1MxiciBx3ZolXdhdF012wf2eL0C+EfaHjsmtWSkL+hQ2SjuF75GXfOKD42z38fjYY1v+qtD3Ge8wHVsuJWBqni0GfoV9wbRIm0wiEodD21hfvnmOMTYbNIi5DzqDDykxNncIh0gApsEWA1kArR4fu65V7EYx2Jix/X7xraNS6kU0fbQMnhKVXerAtOmVKPOqpOSCQ1YuGHf5DXeTEm6N5cMLmK876w2l2cnTRNVzFc20GTbWUl1x2cuMbSc86HT+t8VzTSYSArT6jvDeIBWg6CLbxnNhOTeAoLyd9NIbzLcq8VFsVaEMvC2xTbc5kblIPz0NMeEy7+fxILylN/TLO7tHX7T93QO6bYvtqdPg5EaTZHI0fM7KKGbtlM+aFIMovsracsv98fVBJ6azo0TEH1LqB/j2wblVGm0rH2usVNphmXPsiG5N2fvSPS1SSvxUgGZwZYzac7UwaVlqhZdRFuPq+ZHY5O2eRSiBbyVUxiPQDXAe7EhfFlqWvE5pJoYKX8jQ/OD9q3w+MfgCz9DV6QuTnEVHgBgS9LVoNZaJrhYHyP6L0qqK2JQhSgHFKZKsYYvwKu7XV7yFENE3BTGPRccY40sPoz0zQp6SXwjy316adVsQa2MzpThoUB+GzK9+oDSDMNV/rdkLsLHh8iijnY="},"recs":[{"id":"ncwU1ZVOwkBRZyuG","iv":"FcvYe9OpTMmmbQg3","ct":"RV+lX4GyP71pBNkkVa5qXZPzxI5jcwgvmgqK/N1a/5awLSskeMB+y8jhZ3dsaQUUQ4IN50/rw7+KRM8640KPv4IdCXs2lfNhlbOV7Wxu9PbddryVK++Q7lYq6T4X45swSv7+wivtOOFzkWMbpJj6wKhvwhfFVNphCU6OTG8Y4O3DHUPLKR+d9hcpeAbV3ZPddsASubGMotMRXFGnZ4p9VMb58Q9PwmeSxeSe31sIUR5moCY9OCRqJgU68h9uQ6aj8FCsL1Wwt3XmX6pb7RZJ7isEak7wcxazCpY1wALvVdTzIye9KasFmmSsAu0uXGC24EyppigRS8yFQFcz5usaGj+uvHR5chltHqehPjeN8sYkj9AvzGSgn+R3UGI4e3cLbyl0cCc9wr7eIwTmsyki0au83jnfup2esjmflXGDaOSzc1f9FodwgK8WJTpKSHhOECUCGpPEeGwJLuWqg6N29+f/wKhG9FHxkjHY+zAJfKIvP9oDaM7cph9wZnTl1G1GxqwK+efhs3YasIHZsBMuHdvlSfXuQDKGYQ=="},{"id":"nwo7LQD3rdIe0Uv/","iv":"c0n7GAEowRX8Aw4z","ct":"oPeIVlQcdLdrxtoylvItE/sHitRR+xkQu4rdjfvA0wYQ9rnfmZjT43+jIFdr+WeJXXWcWCm0mSVUWVAQ2aUx/onED1ankQBMSXHSCeDlU/MPEvRmmP5DJ1FsHLp+GA0j1EyxxhKImP2Acg8B0cdibIMY0zt/OFAL8JbEe+t3mn5ufOLB57nEcRB0gyy5JVuKOBfa6TSW+j6YkRCG856E3awnqY3J1ooRcLKgJrgZEtFjQ0oXCqZjLtiW+4l5mPc16uTKZuMUDerFTUFQ15aOIW1E56bLcEKXJKUiDyinm3iYQPjW4mDn8w=="},{"id":"sO8ZNJTr8A0iZ5d5","iv":"E49VVEI559W7UtuC","ct":"yfT8GP9gyCuMFUJ9Ql088yPMB/Vvd4TRP/AXe9LMsDJkBwIFS1tOuoRtrco+L/ddTrOcuiBhpRa0yUEPVsp4m7K8Keine2jZ3WrlbswaqHZV24FURjeomOopFrw+DmTNnqeN+6P9Nhn6CqKMV1xYD3hc+dqQDp1ZJoVUS1ARRabQhNbpJLbcPzdmLWo4c2VnDpB6bbEu2N2bheDOwOLDl5Pd2zb0B3dnvOWPa07WaLvYei5lcCXH+46wWSl6XSo7N+sWE9IOeHZCGQy4OVJsShtg+fpesbnWd60yLAkmbj1XzpPatZGy8HLW+xoOooojGdLpDu7MgpZJSHizgBcN/1Wa8UrHFNOvjSKwMIXWwDRgTXMd8pQK2MPx6PhT+v6IK7tKAElETPS5GywQgixs2xe0LJK5X/OoW4UHtVmglP0CTJqAaFI0b/vDXMXRFirBAtWEHuwNvz/kKwF1Pd0ABzLyDw0/hLvNOn7xPQ=="},{"id":"y9oTXtiaohWTTqLL","iv":"L5qoThI5+dj2aODe","ct":"4Os/wdWxenPWOC5zl8MPEQz0d+pvoE1oRyVO3tXSIr8TgdWiPRL6Z026N6gf5MwWnEf1bBRXPsC2OdqXxbxUG8I1No0b3caFPdbTlXxCPHfHGVmx3xIx43DBw4xr6+gKpg7DRhsKLwO2f+ZOOcD5NYqvFZeQcWrGltRwOqleF7zUgLS0IGCShcsVVUqsopjUA+dWUSyKW6TKKMwyRGnEWnvDqFYzXCWwW18dhBn7j3FStp/9GTWi9CnzN82qeegmXsdzvETwr8kuTFo12+jM3MtuKA8LMy1GV7GqQ7lMHT3udcnucilZ"}]}</script>
+<script id="vault" type="application/json">{"v":1,"rev":2000,"salt":"OMrw8Pnk8M5PQG8mPFRI6w==","pub":{"owner":""},"owner":{"iv":"qlvVGd2dhU3gEGEY","ct":"pKJA9X3vPChgTrYJx95KB0nq/2GHIP5iMr1+4Kf2OqRa/eYMgjHQ6jwI8PVCPvilkO8OFgs1PmFewh7rSeib58qTZrtPfFfXp7LLMji0xUtG+z02rq/2KGG/rHWIirY/mm1jZA/SBZAHsBkUmYYcC4WqWNRuvMerDnV8LzyCospDMfVQ8sYC36QwJ6t9QK37zPZREf8Qsugv8UNuLlT82ZgKAxmSPKJo3U039GGlph3qPBhm6bdc3Ow6uADVi7UBhvRTx6kc+J6Q4nuFQ21fsUcQwj/NrDhlzQX3iaL3VKtUVroeiunLWaM1+lGYzQtZHjEySB0bdMpnxLo6YdeXpAGGm8Tm5uShrNPuRyrxXvmcFbjGUgxKOa5fs8KwmpTtlEokwE6i5d5ME1C1yK+zKRBbopvpt7ypdSpWhc/No+N+/SYNjHjs+TnU9HVr8LrupFdqpKJz2qAvbhwifzIFi0yDK52WLvRiqCeqpvKx+VDZQPkv+LxeeHnIramIcwBv5o0S5SLbHsO5BM8pNvHPpj+IpMXMbNn08mxsA6Le9TmXz3DsmwhpJUFqQ6HHSMI5t4HCHag+PkKb8U6c3uL+55lKrpLkxAKv1mAnTSu5f0jF7B8hORoVD+VmFervTS+6QsafXJpyprY/Urz0CrIpl0zFsd8dbZZnKCLvmQHsU2iUSfNRVFfh5y6iYtZ1d+Do2aTOP+pv8fkU4E99jy0IXuDdCQY10eASNPtX4gydNLdI+lNHlVabH4XnLdI3pHby1yO4Q8WUPU44Z4HgvtNf2vvN+WJo5WnEC9PCtVjBMyechXZ+ywYvicz1DZWwWp486WxDUx18xGTyciDAFxjpZO7botluGXtESX8WUaiP/AHVNeqSruUWkw8c7VHYs8JViNPFIOc6okBIWximnHtLonb1+sI0K7B0ZfvUgSORPjuN2tpU/PPbGF4umNmnI5XwIqIoFAmKhogszjq3a4Pd0qIKLlxRZKLAHNFQ2wmg1jsM+84FctQ3I0x79Q0rixlA6V3TDhYLk0KRdQzhe2Llqeay3Lm46/29EqeDwHLpNsE6DSBfsCXD6rQy7nglC73Y0yHLZjBE7bwsjO71RWl5BB2X8CIHrsPDofl43pwpBdStl7gx0Bg48Tu3GNM6lzek3Gw+qRKVBpOaZtaHnlvz5FvehP7QRmcBEWvYOW0pAyKV0mfZcpPF4sB5sGDdGDpd/LEcfxtJR4uL/gojFZ48HWGDRssusRgt1NB/uXPDT/1Jo2k9tm5j3hI5TCmcwGDmouLr/974EvDe5ucJlgM+3PwFNogxRJNAIJO1SDSFjo7PbnKZ58BP14iaXBVmmkXmhCxcAafvq6Gbq+C1XjHUHUMMRccqkK7FHv6RYsDkfHIVUYZi8Y8Nlxdgg2+JmR7gpS/redVlkkrwiQanc6EWJlMMks7GonlSJo3MspDAyG1v0r5AH9Nu1Clpors7L4HO1e9/zQoRhUgi889Gz9ziMEvtzNcrSXoS7/ivCY1DMLPG1+daGxPycP0L3qusgdbA2a2uY5bejg7b0cAYScoV7/sFkrpFqE/Etex4QKargSIKmDnZO2iN9rTeG9i4OO2aextpislWBD/6cBJqo0mhjWOamqVBQmVB16ryH+nz/dmJDM9L38owlYBkspvT/dWuU2ebcUMdTgrYQoCwaJMvNm/xy5wsKj1kAa9oPXc8yjGu2Dje70wjekbqT8KPm+u+tl2/OPy9sbc="},"recs":[{"id":"DZDjR981mY+glBJ2","iv":"lAfmmbHVAVpOFgsf","ct":"Per5/ZqEGUq65wLbXmeZjf+Rg8DCp8LqMrqUwd4ev5nQ+p7Luqal6IeTeHRysUGCSx2oMbdEs1hyyK/vcgTBy0ybj2un0WSaObinJDBMFTlyRNHkns+yCF3Y7vPmFDMCAI6UfMzuy9gVNTzV+1Mh5WBm4DZ5zF5JSN0xHnSW91SkFZEtJz3yec6tNPpcnKoYADvJiairinq0cf9TCZsE51I6OZ0WNotCkmU07Rgbp+qbwnePwm7EseVJP3iYiO8OBQOSJj01OqwrzWUi00UVH9+5bjwPyzOsFiVKWM+gDsFjHUUx5fD87j8IEJ0g4ZzlU1p7djIerRz2Odaai537hAy5Sjko2ia2/l7VemrF5JS4n42MPjcfb0w60q7TU4cpxr1KQ+I1R5HL12SMMA5bpYb/BHyGUZ6VNWidg4KtwkTb9Rr6NevNhVYQeE/ezpIzFBoQJRGzfjjZ+NShpJ2AbZsjMi2+ipfKzLiGpQ=="},{"id":"WZMBd2VIhdmbzErO","iv":"jk9wtRBsHn80BUp2","ct":"I10lO8eAvEjH3c43whVJ+BmjVDsEeUWK4AKGEuEnVmXrWFlT73EvI5xC1nGSQDqWWNwRybhASXmFG2DiJ3laEtXfqoy+Nj1uLMNj6InGCnmyi6v69hY5DnZQ6gU8v2YVl+kuD/GHCzUKQXKZM6HdsUz3r2QvP754mjNBAZ2WJhhv9ML+1PRlcCiVzr82RLjHEc74Y2FACh2pBA3iX2my8tEVxEOOPOjCfd6ePkinWKxy8nVY6FOhaGGR8UwBKOc3mK5Bz4Xyu33M2CzRyYmHr5RWfTZ3vVjszyUJQpFOy//CGWYjdKWEoQ=="},{"id":"mkSljuZILip0EsJ8","iv":"eEUZzDYjCpici/Mk","ct":"eL1V0FKfFQJphm+/rm9FC/kDfqIDNisTCACuULAMBL38+yaZ6FJs/FUwgvNgHtT6f71GCwIuxWMhwblja/Nd0jTFPWysbeDOWQlf3MSq4QonHZI+G7ZiBowqGisdd7t2MFRbA3A9Mjsm/uJVlC/oBAXBs7vZNlvdw4kyG4uL4Cfp1G2dSQ6sMH+Onr6ZW5Gbb1rtzipScXtjSMWXSg82bNt779VsNiUtbHxz1Wyc6MGo9YOCItje7enXtC+7fFYHBaAeDKOxYZA+W7NZBpg4Ou1ykyuZrmpZSkcFv8bKL3QcF9nS3luZgw5I4I4fCNnLH+QHY9L9ywFoufGXX/6KF5sWawNIm/X0CyUxk1h7jUu9XN4XLs+PVh4Vzwmm2yhEvZ42Vsa3W/Lj5hTyekqSM64uRWVIvEju5lKfyuQJApgP+0CdidN+o46hlT0ZPlYfpIK5Puix9hsOwB22LUkiyvGT8XXO9uKYbCh402F9ZXMDBsm7+oKNKjrc/ak6xApoFTDWYFMkzVD3ubxr6EHngiNO9i8aIlIybQ=="},{"id":"wAylQmayn/o6+3Gr","iv":"N7znjQBXduH4ebUV","ct":"g/a1JMFEWRTkgKhuv83IkbS/y3rD4yPpAFNZwkX5og0+Tqx9u+bkItAkRmXvFc4J4YIwbNTYz2HIaeAa8MEUy38CdWBH3CVrKzt04zsGh9giUXgtg6ZSYiDumZYKKqDNfFs9NFs+X1gdEuebN6n6N4CF7NQFxpVIzGq3x8E8tKziiacwJDiKoGidvAPeuKDnViWd+j0cIUqKRS6nmdY9rTGJISEacqQwlQFEQiCzAPL9fKsdd+TH7W69h/OWY8azVs4ygwf4ijzkB1k7sYL1vP7JYCCUb7wKED0hcXaVqj6/UQpArXPp"}]}</script>
 <script>
 (function () {
 'use strict';
 
 /* ---------- helpers ---------- */
 var app = document.getElementById('app');
-var MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 var QUOTES = [
   'Шаурма сама себя не купит.',
   'Проценты пока не капают. Пока.',
@@ -264,7 +267,6 @@ function plural(n, forms) {
 }
 function money(n) { return Number(n).toLocaleString('ru-RU') + ' ₽'; }
 function pad(n) { return (n < 10 ? '0' : '') + n; }
-function fmtDob(iso) { var p = iso.split('-'); return Number(p[2]) + ' ' + MONTHS[Number(p[1]) - 1] + ' ' + p[0]; }
 function fmtDay(iso) { var d = new Date(iso); return isNaN(d) ? '' : pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear(); }
 function uid() { return Math.random().toString(36).slice(2, 10); }
 function normName(s) { return s.normalize('NFKC').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim(); }
@@ -274,7 +276,7 @@ function moneySum(list) { return list.reduce(function (s, x) { return s + (Numbe
 function b64(buf) { var a = new Uint8Array(buf), s = '', i; for (i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
 function unb64(s) { var b = atob(s), a = new Uint8Array(b.length), i; for (i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
 
-/* ---------- crypto: each debtor's record is locked with their name + birthday ---------- */
+/* ---------- crypto: each debtor's record is locked with their name + the password the owner gave them ---------- */
 async function kdf(secret, saltB64) {
   var base = await crypto.subtle.importKey('raw', enc.encode(secret), 'PBKDF2', false, ['deriveBits']);
   var bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: unb64(saltB64), iterations: ITER, hash: 'SHA-512' }, base, 384));
@@ -291,7 +293,13 @@ async function seal(key, obj) {
 async function unseal(key, box) {
   return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, key, unb64(box.ct))));
 }
-function debtorSecret(name, dob) { return 'd|' + normName(name) + '|' + dob; }
+function normPass(s) { return s.normalize('NFKC').toLowerCase().replace(/\s+/g, ''); }
+function debtorSecret(name, pass) { return 'p|' + normName(name) + '|' + normPass(pass); }
+function genPass() {
+  var abc = 'abcdefghjkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint8Array(6)), out = '', i;
+  for (i = 0; i < r.length; i++) out += abc[r[i] % abc.length];
+  return out;
+}
 
 var EMBED;
 try { EMBED = JSON.parse(document.getElementById('vault').textContent); } catch (e) { EMBED = { v: 1, rev: 0 }; }
@@ -329,37 +337,13 @@ function current() { return LIVE && (LIVE.rev || 0) >= (EMBED.rev || 0) ? LIVE :
   for (j = 0; j < 2; j++) for (i = 0; i < words.length; i++) run.appendChild(h('span', { text: words[i] + ' ✦' }));
 })();
 
-/* ---------- date fields ---------- */
-function dateFields(prefix, value) {
-  var p = value ? value.split('-') : ['', '', ''];
-  var day = h('input', { id: prefix + '-day', type: 'text', inputmode: 'numeric', maxlength: '2', placeholder: '14', autocomplete: 'off', value: p[2] ? String(Number(p[2])) : '' });
-  var month = h('select', { id: prefix + '-month' }, h('option', { value: '', text: 'Месяц' }),
-    MONTHS.map(function (m, i) { return h('option', { value: String(i + 1), text: m }); }));
-  if (p[1]) month.value = String(Number(p[1]));
-  var year = h('input', { id: prefix + '-year', type: 'text', inputmode: 'numeric', maxlength: '4', placeholder: '2003', autocomplete: 'off', value: p[0] });
-  var el = h('div', { class: 'date-row' },
-    h('label', { for: prefix + '-day' }, 'День', day),
-    h('label', { for: prefix + '-month' }, 'Месяц', month),
-    h('label', { for: prefix + '-year' }, 'Год', year));
-  return {
-    el: el, first: day,
-    get: function () {
-      var d = Number(day.value), m = Number(month.value), y = Number(year.value);
-      if (!d || !m || !y || y < 1900 || y > new Date().getFullYear()) return null;
-      var t = new Date(y, m - 1, d);
-      if (t.getFullYear() !== y || t.getMonth() !== m - 1 || t.getDate() !== d) return null;
-      return y + '-' + pad(m) + '-' + pad(d);
-    }
-  };
-}
-
-/* ---------- guest: name, then birthday ---------- */
+/* ---------- guest: name, then password ---------- */
 function introBlock() {
   var V = current(), owner = V.pub && V.pub.owner;
   return h('section', { class: 'intro' },
     h('p', { class: 'eyebrow', text: owner ? 'Долговая книга · ведёт ' + owner : 'Долговая книга' }),
     h('h1', { class: 'headline' }, 'Список моих ', h('em', { text: 'должников' })),
-    h('p', { class: 'lead', text: 'Шаурма, кофе, поход в ресторан, тысяча рублей. Здесь записано всё. Назови себя и узнай, что за тобой числится.' }),
+    h('p', { class: 'lead', text: 'Шаурма, кофе, поход в ресторан, тысяча рублей. Здесь записано всё. Назови себя, введи свой пароль и узнай, что за тобой числится.' }),
     h('p', { class: 'quote', text: QUOTES[Math.floor(Math.random() * QUOTES.length)] }));
 }
 
@@ -370,7 +354,7 @@ function renderName(prefill) {
       e.preventDefault();
       var name = input.value.replace(/\s+/g, ' ').trim();
       if (!name) { err.textContent = 'Напиши имя, без него не найти твой чек.'; input.focus(); return; }
-      renderBirth(name);
+      renderPass(name);
     } },
     h('p', { class: 'step', text: 'Шаг 1 из 2' }),
     h('h2', { text: 'Как тебя зовут?' }),
@@ -382,21 +366,20 @@ function renderName(prefill) {
   show(h('div', { class: 'split' }, introBlock(), form));
 }
 
-function renderBirth(name) {
-  var df = dateFields('guest');
+function renderPass(name) {
+  var pass = h('input', { id: 'guest-pass', type: 'text', placeholder: 'Например, k7m2xq', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', maxlength: '40' });
   var err = h('p', { class: 'err', role: 'alert' });
   var btn = h('button', { class: 'btn', type: 'submit', text: 'Показать мой долг' });
   var form = h('form', { class: 'card', onsubmit: async function (e) {
       e.preventDefault();
-      var dob = df.get();
-      if (!dob) { err.textContent = 'Такой даты нет. Проверь день, месяц и год.'; return; }
+      if (!normPass(pass.value)) { err.textContent = 'Введи пароль, который тебе выдал хозяин.'; pass.focus(); return; }
       err.textContent = ''; btn.disabled = true; btn.textContent = 'Ищу в книге…';
       var payload = null;
       try {
         await within(readLive(), 6000);
         var V = current();
         if (V.salt && V.recs) {
-          var k = await kdf(debtorSecret(name, dob), V.salt);
+          var k = await kdf(debtorSecret(name, pass.value), V.salt);
           var rec = V.recs.filter(function (r) { return r.id === k.id; })[0];
           if (rec) payload = await unseal(k.key, rec);
         }
@@ -404,12 +387,12 @@ function renderBirth(name) {
       if (payload) renderReceipt(payload, false); else renderNotFound(name);
     } },
     h('p', { class: 'step', text: 'Шаг 2 из 2' }),
-    h('h2', { text: 'Привет, ' + name + '. Когда у тебя день рождения?' }),
-    h('p', { class: 'sub', text: 'Дата нужна, чтобы чужой человек не подсмотрел твои долги.' }),
-    df.el, err, btn,
+    h('h2', { text: 'Привет, ' + name + '. Какой у тебя пароль?' }),
+    h('p', { class: 'sub', text: 'Пароль тебе выдал хозяин сайта. Без него чужой чек не посмотреть.' }),
+    h('label', { for: 'guest-pass' }, 'Пароль', pass), err, btn,
     h('button', { class: 'link', type: 'button', text: 'Назад, я ошибся в имени', onclick: function () { renderName(name); } }));
   show(h('div', { class: 'split' }, introBlock(), form));
-  df.first.focus();
+  pass.focus();
 }
 
 function renderNotFound(name) {
@@ -417,7 +400,7 @@ function renderNotFound(name) {
     h('section', { class: 'intro' },
       h('p', { class: 'eyebrow', text: 'Запись не найдена' }),
       h('h1', { class: 'headline' }, name + ', тебя ', h('em', { text: 'нет в списке' })),
-      h('p', { class: 'lead', text: 'Либо ты никому ничего не должен, либо в имени или дате рождения опечатка. Имя нужно писать так, как тебя записал хозяин.' })),
+      h('p', { class: 'lead', text: 'Либо ты никому ничего не должен, либо в имени или пароле опечатка. Имя нужно писать так, как тебя записал хозяин.' })),
     h('div', { class: 'card' },
       h('h2', { text: 'Что дальше?' }),
       h('p', { class: 'sub', text: 'Попробуй ещё раз. Если долга точно нет, живи спокойно.' }),
@@ -490,7 +473,7 @@ async function buildVault() {
   var recs = [], i, d, sec, k, box;
   for (i = 0; i < S.data.debtors.length; i++) {
     d = S.data.debtors[i];
-    sec = debtorSecret(d.name, d.dob);
+    sec = debtorSecret(d.name, d.pass);
     k = keyCache[sec] || (keyCache[sec] = await kdf(sec, S.salt));
     box = await seal(k.key, { name: d.name, owner: S.data.ownerName, debts: d.debts });
     recs.push({ id: k.id, iv: box.iv, ct: box.ct });
@@ -549,6 +532,14 @@ function touch() {
 function startOwner(data, rev, salt, key, liveAnswered) {
   S = { data: data, rev: rev, baseRev: rev, salt: salt, ownerKey: key, openId: null, liveKnown: liveAnswered, sync: 'saving' };
   keyCache = {};
+  // records made before passwords existed get one now; birthdays are no longer kept
+  var migrated = false;
+  data.debtors.forEach(function (d) {
+    if (!d.pass) { d.pass = genPass(); migrated = true; }
+    if (d.dob) { delete d.dob; migrated = true; }
+  });
+  if (migrated) S.rev += 1;
+  return migrated;
 }
 function renderOwnerGate(liveAnswer) {
   var local = localVault();
@@ -574,8 +565,8 @@ function renderOwnerGate(liveAnswer) {
           try {
             var key = (await kdf('o|' + pw.value, order[i].salt)).key;
             var data = await unseal(key, order[i].owner);
-            startOwner(data, order[i].rev || 0, order[i].salt, key, liveAnswered);
-            if (order[i] === LIVE) S.sync = 'live'; else saveNow();
+            var migrated = startOwner(data, order[i].rev || 0, order[i].salt, key, liveAnswered);
+            if (order[i] === LIVE && !migrated) S.sync = 'live'; else saveNow();
             renderOwner();
             return;
           } catch (ex) { /* try the next copy */ }
@@ -650,7 +641,7 @@ function twoStep(label, sure, fn) {
 function debtorCard(d) {
   var open = openDebts(d), isOpen = S.openId === d.id;
   var head = h('button', { class: 'debtor-head', type: 'button', 'aria-expanded': isOpen ? 'true' : 'false', onclick: function () { S.openId = isOpen ? null : d.id; renderOwner(); } },
-    h('span', { class: 'who' }, h('b', { text: d.name }), h('span', { text: fmtDob(d.dob) })),
+    h('span', { class: 'who' }, h('b', { text: d.name }), h('span', { text: 'пароль: ' + d.pass })),
     h('span', { class: 'badge' + (open.length ? '' : ' zero'), text: open.length ? open.length + ' ' + plural(open.length, ['долг', 'долга', 'долгов']) : 'чист' }));
   if (!isOpen) return h('div', { class: 'card tight' }, head);
 
@@ -667,8 +658,9 @@ function debtorCard(d) {
   return h('div', { class: 'card tight' }, head,
     rows.length ? h('div', {}, rows) : h('p', { class: 'empty', text: 'Долгов пока нет. Запиши первый ниже.' }),
     debtForm(d),
-    h('div', { class: 'row' },
+    h('div', { class: 'head-acts' },
       h('button', { class: 'btn plain', type: 'button', text: 'Посмотреть его чек', onclick: function () { renderReceipt({ name: d.name, owner: S.data.ownerName, debts: d.debts }, true); } }),
+      twoStep('Выдать новый пароль', 'Старый перестанет работать. Точно?', function () { d.pass = genPass(); touch(); }),
       twoStep('Удалить должника', 'Точно удалить ' + d.name + '?', function () { S.data.debtors = S.data.debtors.filter(function (y) { return y !== d; }); S.openId = null; touch(); })));
 }
 
@@ -694,22 +686,25 @@ function renderOwner() {
 
   // add debtor
   var nName = h('input', { id: 'new-name', type: 'text', maxlength: '40', placeholder: 'Как он будет входить' });
-  var df = dateFields('new');
+  var nPass = h('input', { id: 'new-pass', type: 'text', maxlength: '40', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', value: genPass() });
   var nErr = h('p', { class: 'err', role: 'alert' });
   var addDebtor = h('form', { class: 'card tight', onsubmit: function (e) {
       e.preventDefault();
-      var name = nName.value.replace(/\s+/g, ' ').trim(), dob = df.get();
+      var name = nName.value.replace(/\s+/g, ' ').trim(), pass = normPass(nPass.value);
       if (!name) { nErr.textContent = 'Напиши имя.'; return; }
-      if (!dob) { nErr.textContent = 'Проверь дату рождения.'; return; }
-      if (D.debtors.some(function (x) { return debtorSecret(x.name, x.dob) === debtorSecret(name, dob); })) { nErr.textContent = 'Такой должник уже есть.'; return; }
-      var d = { id: uid(), name: name, dob: dob, debts: [] };
+      if (pass.length < 4) { nErr.textContent = 'Пароль должен быть не короче 4 символов.'; return; }
+      if (D.debtors.some(function (x) { return normName(x.name) === normName(name); })) { nErr.textContent = 'Должник с таким именем уже есть. Добавь букву фамилии.'; return; }
+      var d = { id: uid(), name: name, pass: pass, debts: [] };
       D.debtors.push(d); S.openId = d.id; touch();
     } },
     h('h3', { text: 'Новый должник' }),
     h('label', { for: 'new-name' }, 'Имя', nName),
-    df.el, nErr,
-    h('div', {}, h('button', { class: 'btn small', type: 'submit', text: 'Добавить должника' })),
-    h('p', { class: 'sub', text: 'Человек входит по этому имени и дате рождения. Регистр букв и «ё» не важны.' }));
+    h('label', { for: 'new-pass' }, 'Пароль для него', nPass),
+    nErr,
+    h('div', { class: 'head-acts' },
+      h('button', { class: 'btn small', type: 'submit', text: 'Добавить должника' }),
+      h('button', { class: 'btn plain', type: 'button', text: 'Другой пароль', onclick: function () { nPass.value = genPass(); } })),
+    h('p', { class: 'sub', text: 'Человек входит по имени и этому паролю. Передай пароль ему лично. Регистр букв не важен.' }));
 
   // settings
   var oName = h('input', { id: 'set-owner', type: 'text', maxlength: '40', placeholder: 'Твоё имя на чеке', value: D.ownerName || '' });
@@ -742,7 +737,7 @@ async function publishDialog() {
   var veil = h('div', { class: 'veil', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pub-title' },
     h('div', { class: 'card' },
       h('h2', { id: 'pub-title', text: 'Опубликовать изменения' }),
-      h('p', { class: 'sub', text: 'Автопубликация сейчас не сработала, правки сохранены только в твоём браузере. Чтобы их увидели должники, обнови данные сайта этим кодом. Он зашифрован, прочитать его без имени и даты рождения нельзя.' }),
+      h('p', { class: 'sub', text: 'Автопубликация сейчас не сработала, правки сохранены только в твоём браузере. Чтобы их увидели должники, обнови данные сайта этим кодом. Он зашифрован, прочитать его без имени и пароля нельзя.' }),
       area,
       h('ol', { class: 'how' },
         h('li', { text: 'Нажми «Скопировать код».' }),
