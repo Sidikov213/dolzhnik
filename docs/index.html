@@ -328,17 +328,38 @@ async function readLive() {
   if (v && v.owner && v.recs) { LIVE = v; return v; }
   return false;
 }
+// On GitHub Pages the owner panel commits data.json to the repository with the owner's token.
+// branch/path must match what Pages is built from.
+var GH = (function () {
+  var m = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname), seg = location.pathname.split('/')[1];
+  return m && seg ? { owner: m[1], repo: seg, branch: 'ccr-8490b7f0-nnfg46', path: 'docs/data.json' } : null;
+})();
+var LS_GH = 'dolzhniki.gh.v1';
+function ghUrl() { return 'https://api.github.com/repos/' + GH.owner + '/' + GH.repo + '/contents/' + GH.path; }
+function ghHeaders(token, raw) {
+  var hd = { 'Accept': raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+  if (token) hd.Authorization = 'Bearer ' + token;
+  return hd;
+}
+function takeFile(v) { if (v && v.owner && v.recs && (v.rev || 0) > ((FILE && FILE.rev) || 0)) FILE = v; }
+// the repository copy is newer than the built site for about a minute after each save
+async function readRepo() {
+  if (!GH) return;
+  try {
+    var r = await fetch(ghUrl() + '?ref=' + encodeURIComponent(GH.branch), { cache: 'no-store', headers: ghHeaders(null, true) });
+    if (r.ok) takeFile(await r.json());
+  } catch (e) {}
+}
 // data.json sits next to the page and is fetched fresh on every visit, so an update is not held back by a cached page
 var FILE = null;
 async function readFile() {
   try {
     var r = await fetch('data.json?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) return;
-    var v = await r.json();
-    if (v && v.owner && v.recs && (v.rev || 0) > ((FILE && FILE.rev) || 0)) FILE = v;
+    takeFile(await r.json());
   } catch (e) {}
 }
-function fresh() { return Promise.all([readLive().catch(function () { return undefined; }), readFile()]).then(function (a) { return a[0]; }); }
+function fresh() { return Promise.all([readLive().catch(function () { return undefined; }), readFile(), readRepo()]).then(function (a) { return a[0]; }); }
 function current() {
   return [EMBED, FILE, LIVE].filter(Boolean).sort(function (a, b) { return (b.rev || 0) - (a.rev || 0); })[0];
 }
@@ -511,6 +532,8 @@ var SYNC = {
   saving: 'Публикую…',
   live: 'Опубликовано, видно всем',
   local: 'Автопубликация здесь недоступна',
+  notoken: 'Нет токена GitHub, добавь его в настройках',
+  badtoken: 'GitHub не принял токен, проверь его в настройках',
   error: 'Не удалось опубликовать',
   conflict: 'На сайте версия новее, войди заново'
 };
@@ -520,8 +543,51 @@ function paintStatus() {
   pillEl.className = 'pill' + (S.sync === 'live' ? '' : ' warn');
   manualBtn.hidden = S.sync === 'live' || S.sync === 'saving';
 }
+async function loadToken() {
+  try { var box = JSON.parse(localStorage.getItem(LS_GH)); if (box) S.ghToken = (await unseal(S.ownerKey, box)).t; } catch (e) {}
+}
+async function storeToken() {
+  try {
+    if (S.ghToken) localStorage.setItem(LS_GH, JSON.stringify(await seal(S.ownerKey, { t: S.ghToken })));
+    else localStorage.removeItem(LS_GH);
+  } catch (e) {}
+}
+async function pushGh(s, v) {
+  if (!s.ghToken) { s.sync = 'notoken'; return; }
+  try {
+    for (var attempt = 0; attempt < 2; attempt++) {
+      if (!s.ghSha) {
+        var r = await fetch(ghUrl() + '?ref=' + encodeURIComponent(GH.branch), { cache: 'no-store', headers: ghHeaders(s.ghToken) });
+        if (r.status === 401 || r.status === 403) { s.sync = 'badtoken'; return; }
+        if (r.ok) {
+          var j = await r.json();
+          s.ghSha = j.sha;
+          if (!s.liveKnown) {
+            try {
+              var remote = JSON.parse(dec.decode(unb64(String(j.content || '').replace(/\s/g, ''))));
+              if ((remote.rev || 0) > s.baseRev) { s.sync = 'conflict'; return; }
+            } catch (e) {}
+          }
+        } else if (r.status !== 404) throw new Error('read ' + r.status);
+        s.liveKnown = true;
+      }
+      if (v.rev < s.rev) return; // a newer save is already queued
+      var body = { message: 'Update debtors data', content: b64(enc.encode(JSON.stringify(v))), branch: GH.branch };
+      if (s.ghSha) body.sha = s.ghSha;
+      var w = await fetch(ghUrl(), { method: 'PUT', headers: ghHeaders(s.ghToken), body: JSON.stringify(body) });
+      if (w.status === 409 || w.status === 422) { s.ghSha = null; continue; } // file changed under us: re-read and retry once
+      if (w.status === 401 || w.status === 403 || w.status === 404) { s.sync = 'badtoken'; return; }
+      if (!w.ok) throw new Error('write ' + w.status);
+      s.ghSha = (await w.json()).content.sha;
+      FILE = v; s.sync = 'live';
+      return;
+    }
+    s.sync = 'error';
+  } catch (e) { s.sync = 'error'; }
+}
 async function pushLive(s, v) {
   var db = await within(getDb(), 8000);
+  if (!db && GH) { await pushGh(s, v); return; }
   if (!db) { s.sync = 'local'; return; }
   try {
     if (!s.liveKnown) {
@@ -550,7 +616,7 @@ function touch() {
   S.rev += 1;
   S.sync = 'saving';
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(saveNow, 350);
+  saveTimer = setTimeout(saveNow, GH ? 1200 : 350);
   renderOwner();
 }
 
@@ -581,6 +647,7 @@ function renderOwnerGate(liveAnswer) {
         if (setup) {
           var salt = b64(crypto.getRandomValues(new Uint8Array(16)));
           startOwner({ ownerName: '', debtors: [] }, 0, salt, (await kdf('o|' + pw.value, salt)).key, liveAnswered);
+          await loadToken();
           touch();
           return;
         }
@@ -591,7 +658,8 @@ function renderOwnerGate(liveAnswer) {
             var key = (await kdf('o|' + pw.value, order[i].salt)).key;
             var data = await unseal(key, order[i].owner);
             var migrated = startOwner(data, order[i].rev || 0, order[i].salt, key, liveAnswered);
-            if (order[i] === LIVE && !migrated) S.sync = 'live'; else saveNow();
+            await loadToken();
+            if ((order[i] === LIVE || (GH && order[i] === FILE && S.ghToken)) && !migrated) S.sync = 'live'; else saveNow();
             renderOwner();
             return;
           } catch (ex) { /* try the next copy */ }
@@ -751,17 +819,25 @@ function renderOwner() {
   // settings
   var oName = h('input', { id: 'set-owner', type: 'text', maxlength: '40', placeholder: 'Твоё имя на чеке', value: D.ownerName || '' });
   var oPw = h('input', { id: 'set-pw', type: 'password', autocomplete: 'new-password', placeholder: 'Оставь пустым, чтобы не менять' });
+  var oTok = GH ? h('input', { id: 'set-token', type: 'password', autocomplete: 'off', placeholder: S.ghToken ? 'Сохранён. Вставь новый, чтобы заменить' : 'github_pat_…' }) : null;
   var sMsg = h('p', { class: 'err', role: 'status' });
   var settings = h('form', { class: 'card tight', onsubmit: async function (e) {
       e.preventDefault();
       if (oPw.value && oPw.value.length < 4) { sMsg.textContent = 'Пароль должен быть не короче 4 символов.'; return; }
       D.ownerName = oName.value.replace(/\s+/g, ' ').trim();
       if (oPw.value) S.ownerKey = (await kdf('o|' + oPw.value, S.salt)).key;
+      if (oTok && oTok.value.trim()) { S.ghToken = oTok.value.trim(); S.ghSha = null; }
+      if (GH) await storeToken();
       touch();
     } },
     h('h3', { text: 'Настройки' }),
     h('label', { for: 'set-owner' }, 'Кому должны', oName),
     h('label', { for: 'set-pw' }, 'Новый пароль хозяина', oPw),
+    GH ? h('label', { for: 'set-token' }, 'Токен GitHub для автопубликации', oTok) : null,
+    GH ? h('p', { class: 'sub', text: S.ghToken
+      ? 'Токен сохранён в этом браузере. Правки сами уходят на сайт.'
+      : 'Нужен токен с правом Contents: Read and write только для репозитория ' + GH.repo + '. Он хранится в этом браузере и на сайт не попадает.' }) : null,
+    GH && S.ghToken ? h('div', {}, h('button', { class: 'btn plain danger', type: 'button', text: 'Удалить токен из браузера', onclick: async function () { S.ghToken = ''; S.ghSha = null; await storeToken(); S.sync = 'notoken'; renderOwner(); } })) : null,
     sMsg,
     h('div', {}, h('button', { class: 'btn small', type: 'submit', text: 'Сохранить настройки' })));
 
