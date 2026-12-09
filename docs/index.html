@@ -328,7 +328,20 @@ async function readLive() {
   if (v && v.owner && v.recs) { LIVE = v; return v; }
   return false;
 }
-function current() { return LIVE && (LIVE.rev || 0) >= (EMBED.rev || 0) ? LIVE : EMBED; }
+// data.json sits next to the page and is fetched fresh on every visit, so an update is not held back by a cached page
+var FILE = null;
+async function readFile() {
+  try {
+    var r = await fetch('data.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    var v = await r.json();
+    if (v && v.owner && v.recs && (v.rev || 0) > ((FILE && FILE.rev) || 0)) FILE = v;
+  } catch (e) {}
+}
+function fresh() { return Promise.all([readLive().catch(function () { return undefined; }), readFile()]).then(function (a) { return a[0]; }); }
+function current() {
+  return [EMBED, FILE, LIVE].filter(Boolean).sort(function (a, b) { return (b.rev || 0) - (a.rev || 0); })[0];
+}
 
 /* ---------- ticker ---------- */
 (function () {
@@ -376,7 +389,7 @@ function renderPass(name) {
       err.textContent = ''; btn.disabled = true; btn.textContent = 'Ищу в книге…';
       var payload = null;
       try {
-        await within(readLive(), 6000);
+        await within(fresh(), 6000);
         var V = current();
         if (V.salt && V.recs) {
           var k = await kdf(debtorSecret(name, pass.value), V.salt);
@@ -544,7 +557,7 @@ function startOwner(data, rev, salt, key, liveAnswered) {
 function renderOwnerGate(liveAnswer) {
   var local = localVault();
   var liveAnswered = liveAnswer !== undefined && liveAnswer !== null;
-  var setup = !EMBED.owner && !local && !LIVE;
+  var setup = !EMBED.owner && !local && !LIVE && !FILE;
   var pw = h('input', { id: 'owner-pw', type: 'password', autocomplete: setup ? 'new-password' : 'current-password', placeholder: setup ? 'Придумай пароль' : 'Пароль хозяина' });
   var err = h('p', { class: 'err', role: 'alert' });
   var btn = h('button', { class: 'btn', type: 'submit', text: setup ? 'Создать книгу долгов' : 'Войти' });
@@ -559,7 +572,7 @@ function renderOwnerGate(liveAnswer) {
           touch();
           return;
         }
-        var order = [LIVE, local, EMBED].filter(function (v) { return v && v.owner; })
+        var order = [LIVE, FILE, local, EMBED].filter(function (v) { return v && v.owner; })
           .sort(function (a, b) { return (b.rev || 0) - (a.rev || 0); });
         for (var i = 0; i < order.length; i++) {
           try {
@@ -759,7 +772,7 @@ async function publishDialog() {
       h('ol', { class: 'how' },
         h('li', { text: 'Нажми «Скопировать код».' }),
         h('li', { text: 'Отправь его Claude в чат со словами «обнови данные должников». Он заменит данные на сайте.' }),
-        h('li', { text: 'Либо сам вставь код в index.html внутрь тега script с id="vault", вместо старого содержимого.' })),
+        h('li', { text: 'Либо сам замени этим кодом содержимое файла docs/data.json в репозитории.' })),
       msg,
       h('div', { class: 'row' },
         h('button', { class: 'btn small', type: 'button', text: 'Скопировать код', onclick: async function () {
@@ -776,15 +789,15 @@ async function publishDialog() {
 document.getElementById('owner-link').addEventListener('click', async function () {
   if (S) { renderOwner(); return; }
   this.disabled = true;
-  var answer = await within(readLive(), 6000);
+  var answer = await within(fresh(), 6000);
   this.disabled = false;
   renderOwnerGate(answer);
 });
 renderName('');
 // when the live copy arrives, refresh the untouched start screen (owner name, demo hint)
-within(readLive(), 20000).then(function (v) {
+within(fresh(), 20000).then(function () {
   var f = document.getElementById('guest-name');
-  if (v && f && !f.value && !S) renderName('');
+  if ((LIVE || FILE) && f && !f.value && !S) renderName('');
 });
 })();
 </script>
