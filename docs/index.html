@@ -153,7 +153,9 @@ input::placeholder { color: #a3a6c4; }
 .panel { display: flex; flex-direction: column; gap: 22px; }
 .panel-head { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
 .panel-head h1 { font-family: var(--display); font-weight: 900; font-size: clamp(28px, 4.4vw, 44px); line-height: 1.05; }
-.pill { white-space: nowrap; font-family: var(--mono); font-size: 13px; padding: 6px 12px; border-radius: 99px; border: 2px solid var(--paper); }
+.pill { font-family: var(--mono); font-size: 13px; padding: 6px 12px; border-radius: 99px; border: 2px solid var(--paper); }
+.head-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; max-width: 100%; min-width: 0; }
+.head-acts > * { min-width: 0; }
 .pill.warn { background: var(--sun); color: var(--ink); border-color: var(--ink); font-weight: 700; }
 .grid2 { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 22px; align-items: start; }
 .grid2 > * { min-width: 0; }
@@ -676,7 +678,7 @@ function renderOwner() {
 
   var head = h('div', { class: 'panel-head' },
     h('h1', { text: 'Панель хозяина' }),
-    h('div', { class: 'row', style: 'flex:none;align-items:center' },
+    h('div', { class: 'head-acts' },
       pillEl = h('span', { class: 'pill', role: 'status' }),
       manualBtn = h('button', { class: 'btn small', type: 'button', text: 'Опубликовать вручную', onclick: publishDialog }),
       h('button', { class: 'btn ghost', type: 'button', text: 'Выйти', onclick: function () { saveNow(); S = null; renderName(''); } })));
